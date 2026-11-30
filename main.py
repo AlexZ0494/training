@@ -3,11 +3,14 @@ import asyncio
 import torch
 import torch.nn as nn
 import torch.distributed as dist
+from PIL import Image
+
 from app.config import lcolumn
 from numba.parfors.parfor import max_checker
 from torch.distributed.fsdp.fully_sharded_data_parallel import FullyShardedDataParallel
 
 from app.config import device, checkpoin_dir
+from app.noise import NoiseAugmenter
 from app.parser.dowload import ImgDownload
 from app.residual_block.test import enhance_image
 from app.residual_block.training import TrainModel
@@ -32,12 +35,12 @@ torch.set_float32_matmul_precision('medium') # или 'high', но не 'highest
 
 
 if __name__ == "__main__":
-    print_center("Dowload images for training model")
-    data: list[str] = list()
-    data.extend(wallpaperscraft().download_images)
-    data.extend(forkwallpapers().download_images)
-    data.extend(hdqwalls().download_images)
-    ImgDownload(data).download(ind=0)
+    # print_center("Dowload images for training model")
+    # data: list[str] = list()
+    # data.extend(wallpaperscraft().download_images)
+    # data.extend(forkwallpapers().download_images)
+    # data.extend(hdqwalls().download_images)
+    # ImgDownload(data).download(ind=0)
     # torch.cuda.set_device(1)
     # print_center("Run training model")
     display_gpu_info(torch)
@@ -56,6 +59,6 @@ if __name__ == "__main__":
         optimizer,
         best_psnr=extract_number(max_checker) if max_checker != '' else 0.0
     ).train_model()
-    # checkpoint = torch.load(f'app/models/model/checkpoint/checkpoint_14.3417.pth')
+    # checkpoint = torch.load(f'app/models/model/checkpoint/checkpoint_16.6049.pth')
     # model.load_state_dict(checkpoint)
-    # enhance_image(model, 'checkpoint_14.3417.pth')
+    # enhance_image(model, 'checkpoint_16.6049.pth')
